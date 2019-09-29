@@ -45,6 +45,51 @@ SELECT CounterID, count() FROM hits GROUP BY CounterID ORDER BY count() DESC LIM
 * primary：主键聚簇索引，可以看为按主键key（primary key）排序value行存的key-value对
 * secondaries：非主键索引，可以看为按索引key(second key) 排序value为一级索引指针的key-value对
 
-通过以上分析可以看出，primary是行存的，secondary可以看成关于索引列的列存结构，因为同一索引在rocksdb里是连续存放的，因此我们改造重点在于primary，如何让同一column的数据在kv里进行连续存放。为此我们把primary拆分为 primary + primary_columns来实现列存。
+通过以上分析可以看出，primary是行存的，secondary可以看成关于索引列的列存结构，因为同一索引在rocksdb里是连续存放的，因此我们改造重点在于primary，如何让同一column的数据在kv里进行连续存放。cstore是通过把primary拆分为 primary + primary_columns来实现的。
+
+同时cstore在key的编码格式上保持了与row-store完全兼容，同样采用（region_id + index_id + pure_key）原有编码格式， 其中primary, secondaries完全一致， 新增的primary_columns部分index_id进行了特殊处理，使其能同时表达IndexID+ColumnID的含义。
 
 ![列存架构](https://raw.githubusercontent.com/wiki/wy1433/BaikalDB/resources/cstore_arch.png)
+
+### 编码
+#### 行式
+**primary**
+```
+ Key format: region_id(8 bytes) + table_id(8 bytes) + primary_key_fields;
+ Value format: protobuf of all non-primary key fields;
+```
+#### 列式
+**primary**
+```
+ Key format: region_id(8 bytes) + table_id(8 bytes) + primary_key_fields;
+ Value format: null;
+```
+**primary_columns**
+```
+Key format: region_id(8 bytes) + table_id(4 bytes) + field_id(4 bytes) + primary_key_fields;
+Value format: non-primary key fields encode value;
+```
+#### cstore主要改动：
+- 修改primary： value 由record 变为null
+- 新增primary_column：用于存储某非主键列，因其编码前缀相同，所以其在rocksdb中一定是连续存放的
+  + key：table_id部分由append_i64(table_id) 改为 append_i32(table_id).append_i32(column_id)。表id取值范围由LONG_MAX变为INT_MAX(2147483647)，已足够用。
+  + value：column value
+
+### Transaction增加列存接口
+```
+int put_primary_columns(const TableKey& primary_key, SmartRecord record);
+int get_update_primary_columns(
+            const TableKey& primary_key,
+            SmartRecord val,
+            std::vector<int32_t>& fields);
+int remove_columns(const TableKey& primary_key);
+```
+### TableIterator 列存接口
+```
+int get_next_columns(SmartRecord record);
+```
+### SplitCompactionFilter
+* Filter：添加primary_columns过滤逻辑
+
+### Region
+write_local_rocksdb_for_split：添加primary_columns复制逻辑
