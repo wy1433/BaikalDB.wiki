@@ -2,7 +2,7 @@
 ## 概述
 BaikalStore默认采用行式存储，cstore为BaikalStore的engine模块提供了列存特性，可以设置 `FLAGS_rocks_column_based = true` 开启。
 
-目前，用户需要根据不同的业务场景选择适当的存储方式，一种普遍的分类如下：
+目前，用户需要根据不同的业务场景选择适当的存储方式，一般分类如下：
 * Row format for OLTP（Online Transactional Processing, 联机事务处理）：Large/batch process
 * Column format for OLAP（Online Analytical Processing, 联机分析处理）：point/short access
 
@@ -10,7 +10,7 @@ BaikalStore默认采用行式存储，cstore为BaikalStore的engine模块提供�
 
 ## column-store vs row-store
 ### 1. features
-- Columnar Storage stores data in columns instead of rows
+- Column Storage stores data in columns instead of rows
   + Suitable for analytical workload : _Possible for column pruning_:+1:  
   + Compression made possible and further IO reduction :  _1/5 on average storage requirement_:+1:
   + Bad small random read and write : _Which is the typical workload for OLTP_:-1:
@@ -41,11 +41,11 @@ SELECT CounterID, count() FROM hits GROUP BY CounterID ORDER BY count() DESC LIM
 
 ## 设计与实现
 ### Architecture
-在BakalDB中Region是存储与调度的基本单位，Region所代表的区间[start_key, end_key)内所有数据（主键聚簇索引，非主键二级索引），均位于同一Region下，参考： [索引的选择](https://github.com/baidu/BaikalDB/wiki/Index-Selection)。其中：
+在BakalDB中Region是存储与调度的基本单位，同一区间[start_key, end_key)内所有数据（主键聚簇索引，非主键二级索引），均位于同一Region下，参考： [索引的选择](https://github.com/baidu/BaikalDB/wiki/Index-Selection)。其中：
 * primary：主键聚簇索引，可以看为按主键key（primary key）排序value行存的key-value对
 * secondaries：非主键索引，可以看为按索引key(second key) 排序value为一级索引指针的key-value对
 
-通过以上分析可以看出，primary是行存的，secondary可以看成关于索引列的列存结构，因为同一索引在rocksdb里是连续存放的，因此我们改造重点在于primary，如何让同一column的数据在kv里进行连续存放。cstore是通过把primary拆分为 primary + primary_columns来实现的。
+通过以上分析可以看出，primary是行存的，secondary可以看成关于索引列的列存结构，因为同一索引在rocksdb里是连续存放的，因此我们改造重点在于primary如何让同一column的数据在kv里连续存放。cstore是通过把primary拆分为 primary + primary_columns来实现的。
 
 同时cstore在key的编码格式上保持了与row-store完全兼容，同样采用（region_id + index_id + pure_key）原有编码格式， 其中primary, secondaries完全一致， 新增的primary_columns部分index_id进行了特殊处理，使其能同时表达IndexID+ColumnID的含义。
 
