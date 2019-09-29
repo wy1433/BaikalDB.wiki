@@ -75,7 +75,7 @@ Value format: non-primary key fields encode value;
   + key：table_id部分由append_i64(table_id) 改为 append_i32(table_id).append_i32(column_id)。表id取值范围由LONG_MAX变为INT_MAX(2147483647)，已足够用。
   + value：column value
 
-### Transaction增加列存接口
+### Transaction新增列存接口
 ```
 int put_primary_columns(const TableKey& primary_key, SmartRecord record);
 int get_update_primary_columns(
@@ -84,12 +84,12 @@ int get_update_primary_columns(
             std::vector<int32_t>& fields);
 int remove_columns(const TableKey& primary_key);
 ```
-### TableIterator 列存接口
+### TableIterator新增列存接口
 ```
 int get_next_columns(SmartRecord record);
 ```
-### SplitCompactionFilter
-* Filter：添加primary_columns过滤逻辑
+### SplitCompactionFilter添加primary_columns过滤逻辑
+`Filter`
 
-### Region
-write_local_rocksdb_for_split：添加primary_columns复制逻辑
+### Region添加primary_columns复制逻辑
+`write_local_rocksdb_for_split`
