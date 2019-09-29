@@ -38,3 +38,13 @@ SELECT CounterID, count() FROM hits GROUP BY CounterID ORDER BY count() DESC LIM
 1. 针对分析类查询，通常只需要读取表的一小部分列。在列式数据库中你可以只读取你需要的数据。例如，如果只需要读取100列中的5列，这将帮助你最少减少20倍的I/O消耗。
 2. 由于数据总是打包成批量读取的，所以压缩是非常容易的。同时数据按列分别存储这也更容易压缩。这进一步降低了I/O的体积。
 3. 由于I/O的降低，这将帮助更多的数据被系统缓存。
+
+## 设计与实现
+### Architecture
+在BakalDB中Region是存储与调度的基本单位，Region所代表的区间[start_key, end_key)内所有数据（主键聚簇索引，非主键二级索引），均位于同一Region下，参考： [索引的选择](https://github.com/baidu/BaikalDB/wiki/Index-Selection)。其中：
+* primary：主键聚簇索引，可以看为按主键key（primary key）排序value行存的key-value对
+* secondaries：非主键索引，可以看为按索引key(second key) 排序value为一级索引指针的key-value对
+
+通过以上分析可以看出，primary是行存的，secondary可以看成关于索引列的列存结构，因为同一索引在rocksdb里是连续存放的，因此我们改造重点在于primary，如何让同一column的数据在kv里进行连续存放。为此我们把primary拆分为 primary + primary_columns来实现列存。
+
+![列存架构](https://raw.githubusercontent.com/wiki/wy1433/BaikalDB/resources/cstore_arch.png)
