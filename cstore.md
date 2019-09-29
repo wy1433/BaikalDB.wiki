@@ -75,6 +75,39 @@ Value format: non-primary key fields encode value;
   + key：table_id部分由append_i64(table_id) 改为 append_i32(table_id).append_i32(column_id)。表id取值范围由LONG_MAX变为INT_MAX(2147483647)，已足够用。
   + value：column value
 
+#### Example dump：
+The commands below create a table and insert some data. An annotated KV
+dump follows.
+
+	CREATE TABLE `TestDB`.`region` (
+	`R_REGIONKEY`  INTEGER NOT NULL,
+	`R_NAME` CHAR(25) NOT NULL,
+	`R_COMMENT`  VARCHAR(152),
+	 PRIMARY KEY (`R_REGIONKEY`));
+        
+	INSERT INTO region VALUES
+	(0,'AFRICA','lar deposits.'), 
+	(1,'AMERICA','hs use ironic'),
+	(2,'ASIA','ges. thinly'), 
+	(3,'EUROPE','ly final'),
+	(4,'MIDDLE EAST','uickly special');
+  
+
+Here is the relevant output from
+`store debug mode --key_hex`, with annotations.
+
+	/8000000000000006/80000006/80000002/80000000 : AFRICA
+	 ^--------------- ^------- ^------- ^-------   ^-----
+	 |                |        |        |          |     
+	 Region ID (6)    |        |        |          |
+	                  |        |        |          |
+	                  Table ID (6)      |          Value encoding (AFRICA)
+	                           |        |          
+	                           Column ID (2)  
+	                                    |                              
+	                                    Primary key (0)
+
+
 ### Transaction新增列存接口
 ```
 int put_primary_columns(const TableKey& primary_key, SmartRecord record);
