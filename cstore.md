@@ -93,8 +93,20 @@ dump follows.
 	(4,'MIDDLE EAST','uickly special');
   
 
-Here is the relevant output from
-`store debug mode --key_hex`, with annotations.
+Here is the relevant debug log:
+
+	key=8000000000000006800000068000000280000000,val=AFRICA,res=OK                                                                                                                                              
+	key=8000000000000006800000068000000380000000,val=lar deposits.,res=OK
+	key=8000000000000006800000068000000280000001,val=AMERICA,res=OK
+	key=8000000000000006800000068000000380000001,val=hs use ironic,res=OK
+	key=8000000000000006800000068000000280000002,val=ASIA,res=OK
+	key=8000000000000006800000068000000380000002,val=ges. thinly,res=OK
+	key=8000000000000006800000068000000280000003,val=EUROPE,res=OK
+	key=8000000000000006800000068000000380000003,val=ly final,res=OK
+	key=8000000000000006800000068000000280000004,val=MIDDLE EAST,res=OK
+	key=8000000000000006800000068000000380000004,val=uickly special,res=OK
+
+Here is the first log with annotations:
 
 	/8000000000000006/80000006/80000002/80000000 : AFRICA
 	 ^--------------- ^------- ^------- ^-------   ^-----
