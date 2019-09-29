@@ -3,8 +3,8 @@
 BaikalStore默认采用行式存储，cstore为BaikalStore的engine模块提供了列存特性，可以设置 `FLAGS_rocks_column_based = true` 开启。
 
 目前，用户需要根据不同的业务场景选择适当的存储方式，一般分类如下：
-* Row format for OLTP（Online Transactional Processing, 联机事务处理）：Large/batch process
-* Column format for OLAP（Online Analytical Processing, 联机分析处理）：point/short access
+* Row format for OLTP（Online Transactional Processing, 联机事务处理）：be good at point/short access
+* Column format for OLAP（Online Analytical Processing, 联机分析处理）：be good at Large/batch process
 
 未来，行存与列存节点可以做到在Raft-Group层面共存，由DB根据SQL执行代价模型自动选择rstore/cstore, 实现HTAP(Hybrid Transaction and Analytical Process，混合事务和分析处理)，这块的设计实现，可以参考[TiDB + TiFlash ： 朝着真 HTAP 平台演进](https://pingcap.com/blog-cn/tidb-with-tiflash-extension)。而cstore在实现过程中也保留着与rstore高度的兼容性，非常适合未来的混存方案。
 
