@@ -11,6 +11,7 @@
 
 ## Design Documment
 * [分布式事务实现](https://github.com/baidu/BaikalDB/wiki/Transaction)
+* [分布式事务实现](https://github.com/wy1433/BaikalDB/wiki/cstore)
 
 ## Perfomance
 * [性能测试](https://github.com/baidu/BaikalDB/wiki/Sysbench)
