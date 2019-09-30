@@ -67,7 +67,7 @@ SELECT CounterID, count() FROM hits GROUP BY CounterID ORDER BY count() DESC LIM
 **primary_columns**
 ```
 Key format: region_id(8 bytes) + table_id(4 bytes) + field_id(4 bytes) + primary_key_fields;
-Value format: non-primary key fields encode value;
+Value format: one of non-primary key fields encode value;
 ```
 #### cstore主要改动：
 - 修改primary： value 由record 变为null
