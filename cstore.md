@@ -95,7 +95,7 @@ dump follows.
 
 Here is the relevant debug log:
 
-	key=8000000000000006800000068000000280000000,val=AFRICA,res=OK                                                                                                                                              
+	key=8000000000000006800000068000000280000000,val=AFRICA,res=OK
 	key=8000000000000006800000068000000380000000,val=lar deposits.,res=OK
 	key=8000000000000006800000068000000280000001,val=AMERICA,res=OK
 	key=8000000000000006800000068000000380000001,val=hs use ironic,res=OK
