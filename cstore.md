@@ -111,16 +111,16 @@ Here is the first log with annotations:
 	/8000000000000006/80000006/80000002/80000000 : AFRICA
 	 ^--------------- ^------- ^------- ^-------   ^-----
 	 |                |        |        |          |     
-	 Region ID (6)    |        |        |          |
-	                  |        |        |          |
-	                  Table ID (6)      |          Value encoding (AFRICA)
+	 Region ID (6)    |        |        |          Value encoding (AFRICA)
+	                  |        |        |       
+	                  Table ID (6)      |          
 	                           |        |          
 	                           Column ID (2)  
 	                                    |                              
 	                                    Primary key (0)
 
 
-### Transaction新增列存接口
+### Transaction新增列存_**增删点查**_接口
 ```
 int put_primary_columns(const TableKey& primary_key, SmartRecord record);
 int get_update_primary_columns(
@@ -129,7 +129,7 @@ int get_update_primary_columns(
             std::vector<int32_t>& fields);
 int remove_columns(const TableKey& primary_key);
 ```
-### TableIterator新增列存接口
+### TableIterator新增列存_**范围查**_接口
 ```
 int get_next_columns(SmartRecord record);
 ```
