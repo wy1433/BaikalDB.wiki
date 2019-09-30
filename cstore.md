@@ -120,7 +120,7 @@ Here is the first log with annotations:
 	                                    Primary key (0)
 
 
-### Transaction新增列存_**增删点查**_接口
+### Transaction新增列存增删点查接口
 ```
 int put_primary_columns(const TableKey& primary_key, SmartRecord record);
 int get_update_primary_columns(
@@ -129,7 +129,7 @@ int get_update_primary_columns(
             std::vector<int32_t>& fields);
 int remove_columns(const TableKey& primary_key);
 ```
-### TableIterator新增列存_**范围查**_接口
+### TableIterator新增列存范围查接口
 ```
 int get_next_columns(SmartRecord record);
 ```
